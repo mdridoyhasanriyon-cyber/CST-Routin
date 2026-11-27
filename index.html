@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CST Class Routine — RGPI</title>
+  <meta name="theme-color" content="#3b5998">
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --primary: #3b5998;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      padding: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .institute-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin: 2px 0;
+    }
+
+    .sub-info {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    #installBtn {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 6px rgba(59, 89, 152, 0.3);
+    }
+
+    .status-banner {
+      background: var(--card-bg);
+      padding: 12px 16px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .bot-icon {
+      font-size: 24px;
+    }
+
+    .day-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      background: var(--card-bg);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 0;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .day-header h2 {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .class-count {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .class-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .class-card {
+      background: var(--card-bg);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .class-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .subject-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .subject-code {
+      font-size: 12px;
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      color: #334155;
+    }
+
+    .class-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      gap: 12px;
+    }
+
+    .room-badge {
+      color: var(--primary);
+    }
+
+    .arrow-icon {
+      color: var(--text-muted);
+      font-weight: bold;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      padding-bottom: 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    footer span {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .version {
+      font-size: 11px;
+      margin-top: 4px;
+      opacity: 0.7;
+    }
+
+    /* Modal for Teacher Details */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-content h3 {
+      margin-bottom: 12px;
+      color: var(--primary);
+    }
+
+    .modal-content p {
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .close-btn {
+      margin-top: 16px;
+      width: 100%;
+      padding: 10px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div>
+      <div class="institute-name">Rangpur Government Polytechnic Institute</div>
+      <h1>Computer Science & Technology</h1>
+      <div class="sub-info">4th Semester • Group A • 2nd Shift</div>
+    </div>
+    <button id="installBtn">⬇ Install App</button>
+  </header>
+
+  <div class="status-banner">
+    <span class="bot-icon">🤖</span>
+    <span id="statusText">Showing Sunday's class routine.</span>
+  </div>
+
+  <div class="day-tabs">
+    <button class="tab-btn active" onclick="selectDay('Sun')">Sun</button>
+    <button class="tab-btn" onclick="selectDay('Mon')">Mon</button>
+    <button class="tab-btn" onclick="selectDay('Tue')">Tue</button>
+    <button class="tab-btn" onclick="selectDay('Wed')">Wed</button>
+    <button class="tab-btn" onclick="selectDay('Thu')">Thu</button>
+  </div>
+
+  <div class="day-header">
+    <h2 id="dayFullName">Sunday</h2>
+    <span class="class-count" id="classCount">5 classes</span>
+  </div>
+
+  <div class="class-list" id="classList"></div>
+
+  <footer>
+    <div>Developed by <span>Md. Ridoy Hasan Riyon</span></div>
+    <div class="version">VERSION 1.0</div>
+  </footer>
+
+  <!-- Modal -->
+  <div class="modal" id="detailModal" onclick="closeModal(event)">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <h3 id="modalSubject">Subject Name</h3>
+      <p><strong>Subject Code:</strong> <span id="modalCode"></span></p>
+      <p><strong>Time:</strong> <span id="modalTime"></span></p>
+      <p><strong>Room No:</strong> <span id="modalRoom"></span></p>
+      <p><strong>Teacher:</strong> <span id="modalTeacher"></span></p>
+      <p><strong>Phone:</strong> <a id="modalPhone" href="#"></a></p>
+      <button class="close-btn" onclick="document.getElementById('detailModal').style.display='none'">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const teachers = {
+      MAH: {name: "Md. Ariful Hasan", phone: "01714517335"},
+      NMS: {name: "Nadim Mahmud", phone: "Not Available"},
+      MOF: {name: "Omor Faruk", phone: "01737597573"},
+      US: {name: "Umma Salma", phone: "01791609120"},
+      AK: {name: "Alamgir Kabir", phone: "01719469313"},
+      MIS: {name: "Monirul Islam Shisir", phone: "01718583511"},
+      SP: {name: "Shehad Ahmed Piash", phone: "017144516954"}
+    };
+
+    const routineData = {
+      Sun: {
+        fullName: "Sunday",
+        classes: [
+          {code: "28541", name: "Java Programming", time: "01:30 - 02:15", room: "2105", teacher: "MAH"},
+          {code: "26841", name: "Digital Electronics-2", time: "02:15 - 03:00", room: "2105", teacher: "NMS"},
+          {code: "25831", name: "Business Communication", time: "03:00 - 03:45", room: "2105", teacher: "MOF"},
+          {code: "28543", name: "Computer Peripherals & Interfacing", time: "03:45 - 04:30", room: "2105", teacher: "US"},
+          {code: "28544", name: "Web Design & Development-1 (Practical)", time: "04:30 - 06:00", room: "2206", teacher: "AK"}
+        ]
+      },
+      Mon: {
+        fullName: "Monday",
+        classes: [
+          {code: "28541", name: "Java Programming (Practical)", time: "01:30 - 03:00", room: "2206", teacher: "MAH"},
+          {code: "26841", name: "Digital Electronics-2", time: "03:00 - 03:45", room: "2105", teacher: "NMS"},
+          {code: "28543", name: "Computer Peripherals & Interfacing", time: "03:45 - 04:30", room: "2105", teacher: "US"},
+          {code: "28542", name: "Data Structure & Algorithm", time: "04:30 - 05:15", room: "2105", teacher: "MIS"},
+          {code: "29041", name: "Environmental Studies", time: "05:15 - 06:00", room: "2105", teacher: "SP"}
+        ]
+      },
+      Tue: {
+        fullName: "Tuesday",
+        classes: [
+          {code: "28543", name: "Computer Peripherals & Interfacing (Practical)", time: "03:00 - 04:30", room: "2206", teacher: "US"},
+          {code: "28542", name: "Data Structure & Algorithm (Practical)", time: "04:30 - 06:00", room: "2206", teacher: "MIS"},
+          {code: "29041", name: "Environmental Studies", time: "06:00 - 06:45", room: "2105", teacher: "SP"}
+        ]
+      },
+      Wed: {
+        fullName: "Wednesday",
+        classes: [
+          {code: "28543", name: "Computer Peripherals & Interfacing", time: "02:15 - 03:00", room: "2105", teacher: "US"},
+          {code: "28544", name: "Web Design & Development-1 (Practical)", time: "03:00 - 04:30", room: "2206", teacher: "AK"},
+          {code: "26841", name: "Digital Electronics-2 (Practical)", time: "04:30 - 06:00", room: "2102", teacher: "NMS"}
+        ]
+      },
+      Thu: {
+        fullName: "Thursday",
+        classes: [
+          {code: "29041", name: "Environmental Studies (Practical)", time: "01:30 - 03:00", room: "1109", teacher: "SP"},
+          {code: "25831", name: "Business Communication", time: "03:00 - 03:45", room: "2105", teacher: "MOF"},
+          {code: "28544", name: "Web Design & Development-1", time: "03:45 - 04:30", room: "2105", teacher: "AK"},
+          {code: "28542", name: "Data Structure & Algorithm", time: "04:30 - 05:15", room: "2105", teacher: "MIS"},
+          {code: "28541", name: "Java Programming", time: "05:15 - 06:00", room: "2105", teacher: "MAH"}
+        ]
+      }
+    };
+
+    function selectDay(dayKey) {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.innerText === dayKey);
+      });
+
+      const data = routineData[dayKey];
+      document.getElementById('dayFullName').innerText = data.fullName;
+      document.getElementById('statusText').innerText = `Showing ${data.fullName}'s class routine.`;
+      document.getElementById('classCount').innerText = `${data.classes.length} classes`;
+
+      const listContainer = document.getElementById('classList');
+      listContainer.innerHTML = '';
+
+      data.classes.forEach(cls => {
+        const card = document.createElement('div');
+        card.className = 'class-card';
+        card.innerHTML = `
+          <div>
+            <div class="subject-title">${cls.name} <span class="subject-code">${cls.code}</span></div>
+            <div class="class-meta">
+              <span>🕒 ${cls.time}</span>
+              <span class="room-badge">Room ${cls.room}</span>
+            </div>
+          </div>
+          <div class="arrow-icon">→</div>
+        `;
+        card.onclick = () => openModal(cls);
+        listContainer.appendChild(card);
+      });
+    }
+
+    function openModal(cls) {
+      const t = teachers[cls.teacher];
+      document.getElementById('modalSubject').innerText = cls.name;
+      document.getElementById('modalCode').innerText = cls.code;
+      document.getElementById('modalTime').innerText = cls.time;
+      document.getElementById('modalRoom').innerText = cls.room;
+      document.getElementById('modalTeacher').innerText = `${t.name} (${cls.teacher})`;
+
+      const phoneEl = document.getElementById('modalPhone');
+      phoneEl.innerText = t.phone;
+      phoneEl.href = t.phone !== "Not Available" ? `tel:${t.phone}` : "#";
+
+      document.getElementById('detailModal').style.display = 'flex';
+    }
+
+    function closeModal(e) {
+      if (e.target.id === 'detailModal') {
+        document.getElementById('detailModal').style.display = 'none';
+      }
+    }
+
+    // Auto-select today's day
+    const daysMap = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const today = daysMap[new Date().getDay()];
+    selectDay(routineData[today] ? today : 'Sun');
+
+    // PWA Install Prompt
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'flex';
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const {outcome} = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBtn.style.display = 'none';
+        }
+        deferredPrompt = null;
+      }
+    });
+
+    // Register Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+
+</html>
